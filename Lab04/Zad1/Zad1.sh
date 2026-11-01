@@ -1,0 +1,1 @@
+grep "kot" ../tekst.txt

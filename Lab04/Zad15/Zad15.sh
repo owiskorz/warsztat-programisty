@@ -1,0 +1,1 @@
+grep '\bk' ../wiersz.txt
