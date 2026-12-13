@@ -1,0 +1,263 @@
+
+1. Operatory w [ ] (liczby)
+Po polsku	Zapis
+równe -eq
+różne -ne
+mniejsze -lt
+mniejsze lub równe -le
+większe	-gt
+większe lub równe -ge
+
+Testy: -z "$x" pusty napis, -f plik plik istnieje, -d katalog, -s plik niepusty.
+Napisy: [ "$a" = "$b" ]. Nie pisz <, >= w [ ].
+Dwa warunki: [ ... ] && [ ... ].
+
+W (( )) wolno zwykłe znaki: (( $1 > $2 )), ==, >=, &&.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+2. Zmienne, read, arytmetyka
+bash
+
+x=5                      # BEZ spacji wokół =
+read a                   # bez $
+echo "Podaj liczbę:"     # pytanie przed read
+s=$((a + b))             # + - * / %
+echo "Suma: $s"
+data=$(date)             # wynik polecenia do zmiennej
+
+$(( )) liczy i podstawia wynik. echo $(( $1 * $1 )).
+3. alias i .bashrc
+bash
+
+alias pliki='ls | wc -l'     # bez spacji wokół =
+type pliki                   # jak Bash widzi alias
+nano ~/.bashrc               # dopisz linię alias, zapisz Ctrl+O Enter, wyjdź Ctrl+X
+source ~/.bashrc             # przeładowanie
+
+W .bashrc na start terminala: echo "Witaj w sesji BASH!".
+Potok: ls -t | head -n 3. Liczenie linii pliku: wc -l < plik.
+
+
+
+
+
+
+
+
+
+
+
+
+4. if
+bash
+
+if [ "$a" -lt 18 ]; then
+    echo "..."
+elif [ "$a" -le 64 ]; then
+    echo "..."
+else
+    echo "..."
+fi
+
+Parzysta: [ $((a % 2)) -eq 0 ].
+Kolejne elif wystarczy z górną granicą (poprzednie już odpadły).
+5. Pętle (schemat: start, warunek "do kiedy", zmiana licznika)
+bash
+
+i=1
+while [ "$i" -le 5 ]; do        # dopóki prawda
+    echo "$i"
+    i=$((i + 1))
+done
+
+j=0
+until [ "$j" -gt 4 ]; do        # dopóki FAŁSZ
+    echo "$j"
+    j=$((j + 1))
+done
+
+W dół: i=20, [ "$i" -ge 0 ], i=$((i - 5)).
+Suma narastająca: sum=$((sum + i)), potem echo "$sum" w pętli, przed zwiększeniem i.
+Czytanie pliku linia po linii:
+bash
+
+while read linia; do
+    echo "Witaj, $linia!"
+done < imiona.txt
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+6. Tablice
+bash
+
+tab=("Ela" "Ula" "Ada")      # bez spacji wokół =
+tab=()                       # pusta
+tab+=("Kasia")               # dołóż (ZAWSZE w nawiasach)
+echo "${tab[0]}"             # element 0
+echo "${#tab[@]}"            # ile elementów ($ tylko na początku)
+
+Po elementach:
+bash
+
+for x in "${tab[@]}"; do
+    echo "Imie: $x"
+done
+
+Po indeksach, numeracja od 1:
+bash
+
+for i in "${!tab[@]}"; do
+    echo "$((i + 1)). ${tab[$i]}"
+done
+
+Wczytywanie do STOP:
+bash
+
+tab=()
+while true; do
+    read imie
+    if [ "$imie" = "STOP" ]; then
+        break
+    fi
+    tab+=("$imie")
+done
+echo "Zapisano: ${#tab[@]}"
+
+Sortowanie: printf "%s\n" "${tab[@]}" | sort
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+7. Argumenty skryptu i funkcji
+Zapis	Znaczenie
+$1, $2	pierwszy, drugi argument
+$#	liczba argumentów
+"$@"	wszystkie argumenty
+
+./skrypt.sh 5 2 i min2 5 2: liczby w jednej linii, obok siebie, bez przecinków.
+
+
+
+
+
+
+
+
+8. Funkcje
+
+Co ma się dziać przy każdym wywołaniu, idzie do środka { }. Na zewnątrz tylko shebang i wywołania.
+bash
+
+#!/bin/bash
+min2() {
+    if (( $1 > $2 )); then
+        echo "$2"
+    else
+        echo "$1"
+    fi
+}
+min2 5 2
+min2 7 10
+
+Suma dowolnej liczby argumentów:
+bash
+
+suma() {
+    s=0
+    for x in "$@"; do
+        s=$((s + x))
+    done
+    echo "$s"
+}
+
+Sprawdzenie błędu na początku:
+bash
+
+kwadrat() {
+    if [ -z "$1" ]; then
+        echo "Brak liczby"
+        return 1
+    fi
+    echo $(( $1 * $1 ))
+}
+
+Za mało argumentów: [ $# -lt 3 ]. Dzielenie przez zero: [ "$2" -eq 0 ].
+echo bez dwukropka. Wywołanie bez nawiasów.
+9. Pliki i CSV
+bash
+
+[ -f "$1" ]            # plik istnieje
+[ -s "$1" ]            # niepusty
+wc -l < plik   wc -w   wc -m
+grep -c "wzorzec" plik # ile linii zawiera wzorzec
+
+Filtry z kartki (iris.csv):
+bash
+
+head -n 50 plik          # pierwsze 50
+tail -n +2 plik          # bez nagłówka
+sed -n '52,101p' plik    # linie 52-101
+sort -t, -k2,2n plik     # po 2. kolumnie, liczbowo
+sort -t, -k3,3nr plik    # malejąco
+sort -s -t, -k5,5 plik   # stabilnie
+sort -u plik | wc -l     # ile różnych linii
+cut -d, -f1,3 plik
+> plik   >> plik   |
+
+Nagłówek + linie: head -1 iris.csv > nowy.csv potem sed -n '52,101p' iris.csv >> nowy.csv.
+10. Rekurencja (silnia)
+bash
+
+silnia() {
+    if [ "$1" -lt 0 ]; then
+        echo "Błąd"
+        return 1
+    fi
+    if [ "$1" -le 1 ]; then
+        echo 1
+    else
+        local p=$(silnia $(( $1 - 1 )))
+        echo $(( $1 * p ))
+    fi
+}
